@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fashion E-Commerce API Tester</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+    .header { background: linear-gradient(135deg, #1e293b, #334155); padding: 20px 30px; border-bottom: 1px solid #475569; }
+    .header h1 { font-size: 22px; color: #f8fafc; }
+    .header p { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .container { display: flex; height: calc(100vh - 80px); }
+    .sidebar { width: 280px; background: #1e293b; border-right: 1px solid #334155; overflow-y: auto; padding: 12px; }
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .test-btn { width: 100%; padding: 10px 14px; margin-bottom: 6px; background: #334155; border: 1px solid #475569; color: #e2e8f0; border-radius: 6px; cursor: pointer; text-align: left; font-size: 13px; transition: all 0.2s; }
+    .test-btn:hover { background: #475569; }
+    .test-btn.active { background: #6366f1; border-color: #818cf8; }
+    .test-btn .method { font-weight: 700; font-size: 11px; margin-right: 6px; padding: 2px 6px; border-radius: 3px; }
+    .method-get { background: #22c55e22; color: #4ade80; }
+    .method-post { background: #3b82f622; color: #60a5fa; }
+    .method-put { background: #f59e0b22; color: #fbbf24; }
+    .method-del { background: #ef444422; color: #f87171; }
+    .section-label { font-size: 11px; text-transform: uppercase; color: #64748b; padding: 10px 4px 6px; font-weight: 700; letter-spacing: 1px; }
+    .panel { padding: 20px; flex: 1; overflow-y: auto; }
+    .input-group { margin-bottom: 14px; }
+    .input-group label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+    .input-group input, .input-group textarea, .input-group select { width: 100%; padding: 8px 12px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; border-radius: 6px; font-size: 13px; }
+    .input-group textarea { min-height: 80px; resize: vertical; }
+    .run-btn { padding: 10px 28px; background: #6366f1; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+    .run-btn:hover { background: #4f46e5; }
+    .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .result-bar { background: #1e293b; border-top: 1px solid #334155; padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
+    .status-badge { padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+    .status-200, .status-201 { background: #22c55e22; color: #4ade80; }
+    .status-400, .status-401, .status-403 { background: #f59e0b22; color: #fbbf24; }
+    .status-404, .status-500 { background: #ef444422; color: #f87171; }
+    .result-body { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 14px; margin-top: 10px; font-family: 'Consolas', monospace; font-size: 13px; white-space: pre-wrap; max-height: 400px; overflow-y: auto; line-height: 1.5; }
+    .token-bar { background: #1e293b; padding: 10px 20px; border-bottom: 1px solid #334155; display: flex; align-items: center; gap: 10px; font-size: 12px; }
+    .token-bar span { color: #94a3b8; }
+    .token-bar .val { color: #4ade80; max-width: 500px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .token-bar .role { padding: 2px 8px; border-radius: 3px; font-weight: 700; font-size: 11px; }
+    .role-admin { background: #f59e0b22; color: #fbbf24; }
+    .role-user { background: #22c55e22; color: #4ade80; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    #result-container { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🛍️ Fashion E-Commerce API Tester</h1>
+    <p>Test all backend endpoints interactively</p>
+  </div>
+
+  <div class="token-bar">
+    <span>Token:</span>
+    <span class="val" id="token-display">Not logged in</span>
+    <span class="role" id="role-display" style="display:none"></span>
+  </div>
+
+  <div class="container">
+    <div class="sidebar">
+      <div class="section-label">Auth</div>
+      <button class="test-btn" onclick="showTest('register')"><span class="method method-post">POST</span>/api/auth/register</button>
+      <button class="test-btn" onclick="showTest('login')"><span class="method method-post">POST</span>/api/auth/login</button>
+      <button class="test-btn" onclick="showTest('profile')"><span class="method method-get">GET</span>/api/auth/profile</button>
+
+      <div class="section-label">Products</div>
+      <button class="test-btn" onclick="showTest('getProducts')"><span class="method method-get">GET</span>/api/products</button>
+      <button class="test-btn" onclick="showTest('getProduct')"><span class="method method-get">GET</span>/api/products/:id</button>
+      <button class="test-btn" onclick="showTest('createProduct')"><span class="method method-post">POST</span>/api/products</button>
+      <button class="test-btn" onclick="showTest('updateProduct')"><span class="method method-put">PUT</span>/api/products/:id</button>
+      <button class="test-btn" onclick="showTest('deleteProduct')"><span class="method method-del">DEL</span>/api/products/:id</button>
+
+      <div class="section-label">Orders</div>
+      <button class="test-btn" onclick="showTest('createOrder')"><span class="method method-post">POST</span>/api/orders</button>
+      <button class="test-btn" onclick="showTest('myOrders')"><span class="method method-get">GET</span>/api/orders/my</button>
+      <button class="test-btn" onclick="showTest('allOrders')"><span class="method method-get">GET</span>/api/orders (admin)</button>
+      <button class="test-btn" onclick="showTest('updateOrder')"><span class="method method-put">PUT</span>/api/orders/:id</button>
+    </div>
+
+    <div class="main">
+      <div class="panel" id="form-panel">
+        <p style="color:#64748b; text-align:center; margin-top:60px;">← Select an endpoint to test</p>
+      </div>
+      <div id="result-container">
+        <div class="result-bar">
+          <span style="font-weight:600;">Response</span>
+          <span class="status-badge" id="status-badge"></span>
+          <span style="color:#64748b; font-size:12px;" id="time-display"></span>
+        </div>
+        <div style="padding: 0 20px 20px;">
+          <div class="result-body" id="result-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:5000/api";
+    let token = "";
+    let currentRole = "";
+
+    function setToken(t, role) {
+      token = t;
+      currentRole = role;
+      document.getElementById("token-display").textContent = t ? t.substring(0, 50) + "..." : "Not logged in";
+      const rd = document.getElementById("role-display");
+      if (role) { rd.style.display = ""; rd.textContent = role.toUpperCase(); rd.className = "role role-" + role; }
+      else { rd.style.display = "none"; }
+    }
+
+    const tests = {
+      register: {
+        title: "Register User",
+        fields: [
+          { name: "name", label: "Name", value: "New User" },
+          { name: "email", label: "Email", value: "newuser@fashion.com" },
+          { name: "password", label: "Password", value: "password123" },
+          { name: "role", label: "Role", type: "select", options: ["user", "admin"], value: "user" },
+        ],
+        run: async (d) => api("POST", "/auth/register", d, false)
+      },
+      login: {
+        title: "Login",
+        fields: [
+          { name: "email", label: "Email", value: "admin@fashion.com" },
+          { name: "password", label: "Password", value: "admin123" },
+        ],
+        run: async (d) => {
+          const r = await api("POST", "/auth/login", d, false);
+          if (r.data && r.data.token) setToken(r.data.token, r.data.role);
+          return r;
+        }
+      },
+      profile: {
+        title: "Get Profile",
+        fields: [],
+        run: async () => api("GET", "/auth/profile", null, true)
+      },
+      getProducts: {
+        title: "Get All Products",
+        fields: [
+          { name: "category", label: "Category (optional)", value: "" },
+          { name: "search", label: "Search (optional)", value: "" },
+        ],
+        run: async (d) => {
+          let q = "";
+          if (d.category) q += "&category=" + d.category;
+          if (d.search) q += "&search=" + d.search;
+          return api("GET", "/products" + (q ? "?" + q.substring(1) : ""), null, false);
+        }
+      },
+      getProduct: {
+        title: "Get Product by ID",
+        fields: [{ name: "id", label: "Product ID", value: "" }],
+        run: async (d) => api("GET", "/products/" + d.id, null, false)
+      },
+      createProduct: {
+        title: "Create Product (Admin)",
+        fields: [
+          { name: "name", label: "Name", value: "Denim Jacket" },
+          { name: "description", label: "Description", value: "Classic blue denim jacket", type: "textarea" },
+          { name: "price", label: "Price", value: "2499", type: "number" },
+          { name: "category", label: "Category", value: "Men" },
+          { name: "brand", label: "Brand", value: "DenimCo" },
+          { name: "sizes", label: "Sizes (comma-sep)", value: "S,M,L,XL" },
+          { name: "images", label: "Image URLs (comma-sep)", value: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400" },
+          { name: "stock", label: "Stock", value: "25", type: "number" },
+        ],
+        run: async (d) => {
+          d.price = Number(d.price);
+          d.stock = Number(d.stock);
+          d.sizes = d.sizes ? d.sizes.split(",").map(s=>s.trim()) : [];
+          d.images = d.images ? d.images.split(",").map(s=>s.trim()) : [];
+          return api("POST", "/products", d, true);
+        }
+      },
+      updateProduct: {
+        title: "Update Product (Admin)",
+        fields: [
+          { name: "id", label: "Product ID", value: "" },
+          { name: "price", label: "New Price", value: "1899", type: "number" },
+          { name: "stock", label: "New Stock", value: "40", type: "number" },
+        ],
+        run: async (d) => {
+          const id = d.id; delete d.id;
+          d.price = Number(d.price);
+          d.stock = Number(d.stock);
+          return api("PUT", "/products/" + id, d, true);
+        }
+      },
+      deleteProduct: {
+        title: "Delete Product (Admin)",
+        fields: [{ name: "id", label: "Product ID", value: "" }],
+        run: async (d) => api("DELETE", "/products/" + d.id, null, true)
+      },
+      createOrder: {
+        title: "Create Order",
+        fields: [
+          { name: "productId", label: "Product ID", value: "" },
+          { name: "quantity", label: "Quantity", value: "1", type: "number" },
+          { name: "size", label: "Size", value: "M" },
+        ],
+        run: async (d) => api("POST", "/orders", {
+          orderItems: [{ product: d.productId, quantity: Number(d.quantity), size: d.size }],
+          shippingAddress: { address: "123 Test St", city: "Mumbai", postalCode: "400001", country: "India" }
+        }, true)
+      },
+      myOrders: {
+        title: "My Orders",
+        fields: [],
+        run: async () => api("GET", "/orders/my", null, true)
+      },
+      allOrders: {
+        title: "All Orders (Admin)",
+        fields: [],
+        run: async () => api("GET", "/orders", null, true)
+      },
+      updateOrder: {
+        title: "Update Order Status (Admin)",
+        fields: [
+          { name: "id", label: "Order ID", value: "" },
+          { name: "status", label: "Status", type: "select", options: ["pending","confirmed","shipped","delivered","cancelled"], value: "shipped" },
+        ],
+        run: async (d) => api("PUT", "/orders/" + d.id, { status: d.status }, true)
+      }
+    };
+
+    async function api(method, path, body, auth) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (auth && token) opts.headers["Authorization"] = "Bearer " + token;
+      if (body) opts.body = JSON.stringify(body);
+      const start = Date.now();
+      const res = await fetch(API + path, opts);
+      const ms = Date.now() - start;
+      const json = await res.json();
+      showResult(res.status, json, ms);
+      return json;
+    }
+
+    function showResult(status, json, ms) {
+      document.getElementById("result-container").style.display = "";
+      const badge = document.getElementById("status-badge");
+      badge.textContent = status;
+      badge.className = "status-badge status-" + status;
+      document.getElementById("time-display").textContent = ms + "ms";
+      document.getElementById("result-body").textContent = JSON.stringify(json, null, 2);
+    }
+
+    let activeTest = "";
+    function showTest(name) {
+      activeTest = name;
+      const test = tests[name];
+      document.querySelectorAll(".test-btn").forEach(b => b.classList.remove("active"));
+      event.target.closest(".test-btn").classList.add("active");
+      document.getElementById("result-container").style.display = "none";
+
+      let html = '<h3 style="margin-bottom:16px;color:#f8fafc;">' + test.title + '</h3>';
+      if (test.fields.length > 0) {
+        html += '<div class="grid-2">';
+        for (const f of test.fields) {
+          html += '<div class="input-group">';
+          html += '<label>' + f.label + '</label>';
+          if (f.type === "select") {
+            html += '<select id="f-' + f.name + '">';
+            for (const o of f.options) html += '<option value="'+o+'"'+(o===f.value?' selected':'')+'>'+o+'</option>';
+            html += '</select>';
+          } else if (f.type === "textarea") {
+            html += '<textarea id="f-' + f.name + '">' + (f.value||"") + '</textarea>';
+          } else {
+            html += '<input id="f-' + f.name + '" type="' + (f.type||"text") + '" value="' + (f.value||"") + '">';
+          }
+          html += '</div>';
+        }
+        html += '</div>';
+      } else {
+        html += '<p style="color:#64748b; margin-bottom:14px;">No parameters needed</p>';
+      }
+      html += '<button class="run-btn" id="run-btn" onclick="runTest()">▶ Run Test</button>';
+      document.getElementById("form-panel").innerHTML = html;
+    }
+
+    async function runTest() {
+      const test = tests[activeTest];
+      const data = {};
+      for (const f of test.fields) {
+        data[f.name] = document.getElementById("f-" + f.name).value;
+      }
+      const btn = document.getElementById("run-btn");
+      btn.disabled = true; btn.textContent = "Running...";
+      try { await test.run(data); } catch(e) { showResult(0, {error: e.message}, 0); }
+      btn.disabled = false; btn.textContent = "▶ Run Test";
+    }
+  </script>
+</body>
+</html>
